@@ -32,6 +32,7 @@
         }
 
         .expert {
+            display: none;
             background-color: #ffefef;
             font-size: 16px;
         }
@@ -1044,19 +1045,17 @@
         }
 
         function UpdateExpertModus() {
-            var _style_pur = 'none';
-            var _hidden = true;
-			
+            var expertDisplay = 'none';
+
             if (document.getElementById("ExpertModus_enabled").checked) {
-                _style_pur = '';
-                _hidden = false;
+                expertDisplay = 'table-row';
                 firework.launch("Expert parameter view activated. Please use it carefully", 'warning', 5000);
             }
 
             const expert = document.querySelectorAll(".expert");
-			
+
             for (var i = 0; i < expert.length; i++) {
-                expert[i].style.display = _style_pur;
+                expert[i].style.display = expertDisplay;
             }
         }
 		
