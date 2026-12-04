@@ -233,16 +233,23 @@
                 while (true) {
                     WriteConfigININew();
     
+                    var referencesUpdated = true;
                     if (neueref1 == 1 && neueref2 == 1) {
-                        await UpdateConfigReferences(domainname);
+                        referencesUpdated = await UpdateConfigReferences(domainname);
                     }
                     else if (neueref1 == 1) {
                         var anzneueref = 1;
-                        await UpdateConfigReference(anzneueref, domainname);
+                        referencesUpdated = await UpdateConfigReference(anzneueref, domainname);
                     }
                     else if (neueref2 == 1) {
                         var anzneueref = 2;
-                        await UpdateConfigReference(anzneueref, domainname);
+                        referencesUpdated = await UpdateConfigReference(anzneueref, domainname);
+                    }
+
+                    if (!referencesUpdated) {
+                        document.getElementById("overlay").style.display = "none";
+                        firework.launch('Reference image files could not be updated!', 'danger', 10000);
+                        return;
                     }
 
                     if (!await SaveConfigToServer(domainname)) {
