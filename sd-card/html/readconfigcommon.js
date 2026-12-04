@@ -1,11 +1,42 @@
+async function SaveFileToServerWithBackup(_content, _filename, _domainname = "") {
+    const backupFilename = _filename + ".bak";
+
+    if (!await FileCopyOnServer(_filename, backupFilename, _domainname)) {
+        firework.launch("Could not create a backup before saving " + _filename + ".", "danger", 30000);
+        return false;
+    }
+
+    if (!await FileDeleteOnServer(_filename, _domainname)) {
+        firework.launch("Could not replace " + _filename + ". The previous file was kept.", "danger", 30000);
+        return false;
+    }
+
+    if (await FileSendContent(_content, _filename, _domainname)) {
+        await FileDeleteOnServer(backupFilename, _domainname);
+        return true;
+    }
+
+    if (await FileCopyOnServer(backupFilename, _filename, _domainname)) {
+        await FileDeleteOnServer(backupFilename, _domainname);
+        firework.launch("Saving failed. The previous file was restored.", "danger", 30000);
+    } else {
+        firework.launch(
+            "Saving failed and the previous file could not be restored. Backup remains at " + backupFilename + ".",
+            "danger",
+            60000
+        );
+    }
+
+    return false;
+}
+
 async function SaveConfigToServer(_domainname) {
     while (config_split.length > 0 && config_split[config_split.length - 1] === "") {
         config_split.pop();
     }
 
     config_gesamt = config_split.join("\n") + "\n";
-    await FileDeleteOnServer("/config/config.ini", _domainname);
-    return await FileSendContent(config_gesamt, "/config/config.ini", _domainname);
+    return await SaveFileToServerWithBackup(config_gesamt, "/config/config.ini", _domainname);
 }
 
 async function UpdateConfig(zw, _index, _enhance, _domainname) {
