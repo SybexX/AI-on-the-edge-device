@@ -2742,6 +2742,14 @@ function EnDisableItem(_status, _param, _category, _cat, _name, _optional, _numb
         document.getElementById(_cat+"_"+_name+"_value"+j).disabled = !_status;	
         document.getElementById(_cat+"_"+_name+"_value"+j).style.color = _color;	
     }
+
+    // The global legacy WS2812 fields belong to GPIO12 and must keep
+    // following its selected mode, even after generic parameter updates.
+    if (_cat === "GPIO" &&
+        (_name === "LEDType" || _name === "LEDNumbers" || _name === "LEDColor") &&
+        typeof window.refreshGPIOEditorState === "function") {
+        window.refreshGPIOEditorState();
+    }
 }
 
 function ReadParameter(_param, _cat, _name, _optional, _number = -1) {
