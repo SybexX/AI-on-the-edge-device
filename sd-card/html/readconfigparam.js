@@ -672,8 +672,7 @@ async function SaveConfigToServer(_domainname) {
     }
 
     config_gesamt = config_split.join("\n") + "\n";
-    await FileDeleteOnServer("/config/config.ini", _domainname);
-    return await FileSendContent(config_gesamt, "/config/config.ini", _domainname);
+    return await SaveFileToServerWithBackup(config_gesamt, "/config/config.ini", _domainname);
 }
 
 function getConfig() {
