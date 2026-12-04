@@ -485,10 +485,12 @@ bool CopyFile(string input, string output)
 		return false;
 	}
 
-	char cTemp;
-	FILE *fpSourceFile = fopen(input.c_str(), "rb");
+	if (input == output)
+	{
+		return true;
+	}
 
-	// Sourcefile existiert nicht sonst gibt es einen Fehler beim Kopierversuch!
+	FILE *fpSourceFile = fopen(input.c_str(), "rb");
 	if (!fpSourceFile)
 	{
 		ESP_LOGD(TAG, "File %s existiert nicht!", input.c_str());
@@ -496,21 +498,51 @@ bool CopyFile(string input, string output)
 	}
 
 	FILE *fpTargetFile = fopen(output.c_str(), "wb");
-
-	// Code Section
-
-	// Read From The Source File - "Copy"
-	while (fread(&cTemp, 1, 1, fpSourceFile) == 1)
+	if (!fpTargetFile)
 	{
-		// Write To The Target File - "Paste"
-		fwrite(&cTemp, 1, 1, fpTargetFile);
+		ESP_LOGE(TAG, "Could not create copy target %s", output.c_str());
+		fclose(fpSourceFile);
+		return false;
 	}
 
-	// Close The Files
-	fclose(fpSourceFile);
-	fclose(fpTargetFile);
-	ESP_LOGD(TAG, "File copied: %s to %s", input.c_str(), output.c_str());
+	char buffer[1024];
+	bool copySucceeded = true;
+	while (true)
+	{
+		const size_t bytesRead = fread(buffer, 1, sizeof(buffer), fpSourceFile);
+		if (bytesRead > 0 && fwrite(buffer, 1, bytesRead, fpTargetFile) != bytesRead)
+		{
+			copySucceeded = false;
+			break;
+		}
 
+		if (bytesRead < sizeof(buffer))
+		{
+			if (ferror(fpSourceFile))
+			{
+				copySucceeded = false;
+			}
+			break;
+		}
+	}
+
+	if (fclose(fpSourceFile) != 0)
+	{
+		copySucceeded = false;
+	}
+	if (fclose(fpTargetFile) != 0)
+	{
+		copySucceeded = false;
+	}
+
+	if (!copySucceeded)
+	{
+		unlink(output.c_str());
+		ESP_LOGE(TAG, "File copy failed: %s to %s", input.c_str(), output.c_str());
+		return false;
+	}
+
+	ESP_LOGD(TAG, "File copied: %s to %s", input.c_str(), output.c_str());
 	return true;
 }
 

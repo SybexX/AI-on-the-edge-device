@@ -1484,7 +1484,7 @@
                 <span class="GPIO_IO12 GPIO_item" id="GPIO_LEDType_text">LED Type (NeoPixel)</span>
             </td>
             <td class="GPIO_item">
-                <select class="GPIO_item" id="GPIO_LEDType_value1">
+                <select class="GPIO_item" id="GPIO_LEDType_value1" disabled>
                     <option value="WS2812" selected>WS2812</option>
                     <option value="WS2812B">WS2812B</option>
                     <option value="SK6812">SK6812</option>
@@ -1499,7 +1499,7 @@
                 <span class="GPIO_item" id="GPIO_LEDNumbers_text">Numbers of LEDs</span>
             </td>
             <td>
-                <input required type="number" name="name" id="GPIO_LEDNumbers_value1" size="13" min="1"
+                <input required type="number" name="name" id="GPIO_LEDNumbers_value1" size="13" min="1" disabled
                     oninput="(!validity.rangeUnderflow||(value=1)) && (!validity.stepMismatch||(value=parseInt(this.value)));">
             </td>
             <td>$TOOLTIP_GPIO_LEDNumbers</td>
@@ -1510,7 +1510,7 @@
                 <span class="GPIO_item" id="GPIO_LEDColor_text">LED Color</span>
             </td>
             <td>
-                R <input required type="number" class="GPIO_IO12 GPIO_item" id="GPIO_LEDColor_value1"
+                R <input required type="number" class="GPIO_IO12 GPIO_item" id="GPIO_LEDColor_value1" disabled
                     min="0" max="255" step="1" oninput="(!validity.rangeUnderflow||(value=0)) && (!validity.rangeOverflow||(value=255)) && 
                         (!validity.stepMismatch||(value=parseInt(this.value)));">
             </td>
@@ -1520,7 +1520,7 @@
         <tr class="GPIO_item" unused_id="LEDRGBex9">
             <td></td>
             <td>			
-                G <input required type="number" class="GPIO_IO12 GPIO_item" id="GPIO_LEDColor_value2"
+                G <input required type="number" class="GPIO_IO12 GPIO_item" id="GPIO_LEDColor_value2" disabled
                     min="0" max="255" step="1" oninput="(!validity.rangeUnderflow||(value=0)) && (!validity.rangeOverflow||(value=255)) && 
                         (!validity.stepMismatch||(value=parseInt(this.value)));">
             </td>
@@ -1529,7 +1529,7 @@
         <tr class="GPIO_item" unused_id="LEDRGBex9">
             <td></td>		
             <td>				
-                B <input required type="number" class="GPIO_IO12 GPIO_item" id="GPIO_LEDColor_value3"
+                B <input required type="number" class="GPIO_IO12 GPIO_item" id="GPIO_LEDColor_value3" disabled
                     min="0" max="255" step="1" oninput="(!validity.rangeUnderflow||(value=0)) && (!validity.rangeOverflow||(value=255)) && 
                         (!validity.stepMismatch||(value=parseInt(this.value)));">
             </td>
@@ -2212,6 +2212,9 @@ async function UpdateAfterCategoryCheck() {
     await UpdateInput();
     var sel = document.getElementById("Numbers_value1");
     UpdateInputIndividual(sel);
+    if (typeof window.refreshGPIOEditorState === "function") {
+        window.refreshGPIOEditorState();
+    }
 }
 
 function UpdateExpertModus() {
@@ -2739,6 +2742,14 @@ function EnDisableItem(_status, _param, _category, _cat, _name, _optional, _numb
         document.getElementById(_cat+"_"+_name+"_value"+j).disabled = !_status;	
         document.getElementById(_cat+"_"+_name+"_value"+j).style.color = _color;	
     }
+
+    // The global legacy WS2812 fields belong to GPIO12 and must keep
+    // following its selected mode, even after generic parameter updates.
+    if (_cat === "GPIO" &&
+        (_name === "LEDType" || _name === "LEDNumbers" || _name === "LEDColor") &&
+        typeof window.refreshGPIOEditorState === "function") {
+        window.refreshGPIOEditorState();
+    }
 }
 
 function ReadParameter(_param, _cat, _name, _optional, _number = -1) {
@@ -2998,6 +3009,7 @@ window.GPIO_AVAILABLE_PINS = [];
             // profile is available. The firmware remains fail-closed.
             categoryCheckbox.disabled = true;
         }
+        updateWs2812Controls();
     }
 
     function addOption(select, value, label, enabled) {
@@ -3026,6 +3038,72 @@ window.GPIO_AVAILABLE_PINS = [];
         table.appendChild(row);
     }
 
+    var gpioCapabilitiesByPin = {};
+
+    function isInputMode(modeValue) {
+        return modeValue === "input" ||
+               modeValue === "input-pullup" ||
+               modeValue === "input-pulldown";
+    }
+
+    function updateWs2812Controls() {
+        var gpio12Enabled = document.getElementById("GPIO_IO12_enabled");
+        var gpio12Mode = document.getElementById("GPIO_IO12_value1");
+        var gpio12Available = window.GPIO_AVAILABLE_PINS.indexOf(12) !== -1;
+        var canConfigureWs2812 = !!(categoryCheckbox && categoryCheckbox.checked) &&
+            gpio12Available &&
+            !!(gpioCapabilitiesByPin[12] & CAP_OUTPUT) &&
+            !!(gpio12Enabled && gpio12Enabled.checked) &&
+            !!(gpio12Mode && gpio12Mode.value === "output");
+
+        ["GPIO_LEDType_value1", "GPIO_LEDNumbers_value1",
+         "GPIO_LEDColor_value1", "GPIO_LEDColor_value2", "GPIO_LEDColor_value3"]
+            .forEach(function (id) {
+                var control = document.getElementById(id);
+                if (control) control.disabled = !canConfigureWs2812;
+            });
+    }
+
+    function updatePinModeControls(pin, caps) {
+        var prefix = "GPIO_IO" + pin;
+        var enabled = document.getElementById(prefix + "_enabled");
+        var mode = document.getElementById(prefix + "_value1");
+        var interrupt = document.getElementById(prefix + "_value2");
+        if (!mode || !interrupt) return;
+
+        var channelActive = !!(categoryCheckbox && categoryCheckbox.checked &&
+                               enabled && enabled.checked);
+        var inputMode = isInputMode(mode.value);
+        var interruptSupported = inputMode &&
+            !!(caps & CAP_INPUT) && !!(caps & CAP_INTERRUPT);
+
+        mode.disabled = !channelActive;
+
+        // Firmware accepts interrupts only for input modes. Clear stale values
+        // whenever an output mode (or an unsupported input pin) is selected.
+        if (!interruptSupported) {
+            interrupt.value = "disabled";
+            if (param && param.GPIO && param.GPIO["IO" + pin]) {
+                param.GPIO["IO" + pin].value2 = "disabled";
+            }
+        }
+        interrupt.disabled = !channelActive || !interruptSupported;
+
+        if (pin === 12) updateWs2812Controls();
+    }
+
+    function updateAllPinModeControls() {
+        window.GPIO_AVAILABLE_PINS.forEach(function (pin) {
+            updatePinModeControls(pin, gpioCapabilitiesByPin[pin] || 0);
+        });
+        updateWs2812Controls();
+    }
+
+    window.refreshGPIOEditorState = updateAllPinModeControls;
+    if (categoryCheckbox) {
+        categoryCheckbox.addEventListener("change", updateAllPinModeControls);
+    }
+
     function makeChannel(pin, caps) {
         var prefix = "GPIO_IO" + pin;
         var first = document.createElement("tr");
@@ -3038,6 +3116,7 @@ window.GPIO_AVAILABLE_PINS = [];
         enabled.onclick = function () {
             InvertEnableItem("GPIO", "IO" + pin);
             enforceChannelLimit(enabled);
+            updatePinModeControls(pin, caps);
         };
         var label = document.createElement("label");
         label.htmlFor = enabled.id;
@@ -3097,6 +3176,9 @@ window.GPIO_AVAILABLE_PINS = [];
         var interruptSupported = !!(caps & CAP_INTERRUPT) && !!(caps & CAP_INPUT);
         ["disabled", "rising-edge", "falling-edge", "rising-and-falling", "low-level-trigger", "high-level-trigger"]
             .forEach(function (v) { addOption(interrupt, v, v, v === "disabled" || interruptSupported); });
+        mode.addEventListener("change", function () {
+            updatePinModeControls(pin, caps);
+        });
         addRow(pin, "", "Interrupt", interrupt);
 
         var mqtt = document.createElement("input");
@@ -3133,8 +3215,10 @@ window.GPIO_AVAILABLE_PINS = [];
     }
 
     unavailable("Loading the active board profile…");
+    updateWs2812Controls();
     window.CONFIG_LOAD_PROMISE
         .then(function () {
+            updateWs2812Controls();
             if (!param || !category) {
                 throw new Error("Configuration is not available");
             }
@@ -3169,7 +3253,10 @@ window.GPIO_AVAILABLE_PINS = [];
                     param.GPIO["IO" + gpio].enabled = false;
                 }
             }
-            pins.forEach(function (pin) { makeChannel(pin.gpio, pin.capabilities); });
+            pins.forEach(function (pin) {
+                gpioCapabilitiesByPin[pin.gpio] = pin.capabilities;
+                makeChannel(pin.gpio, pin.capabilities);
+            });
 
             if (notice) notice.style.display = pins.length ? "none" : "";
             if (!pins.length) {
@@ -3188,6 +3275,7 @@ window.GPIO_AVAILABLE_PINS = [];
                         ") does not whitelist any user GPIO pins. Board-owned pins remain reserved."));
                 }
                 setVisible("GPIO_item", false);
+                updateAllPinModeControls();
                 return;
             }
 
@@ -3198,6 +3286,7 @@ window.GPIO_AVAILABLE_PINS = [];
             window.GPIO_AVAILABLE_PINS.forEach(function (pin) {
                 WriteParameter(param, category, "GPIO", "IO" + pin, true);
             });
+            updateAllPinModeControls();
             setVisible("GPIO_item", !!category.GPIO.enabled);
         })
         .catch(function (error) {

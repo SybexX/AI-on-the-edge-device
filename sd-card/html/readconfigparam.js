@@ -672,8 +672,7 @@ async function SaveConfigToServer(_domainname) {
     }
 
     config_gesamt = config_split.join("\n") + "\n";
-    await FileDeleteOnServer("/config/config.ini", _domainname);
-    return await FileSendContent(config_gesamt, "/config/config.ini", _domainname);
+    return await SaveFileToServerWithBackup(config_gesamt, "/config/config.ini", _domainname);
 }
 
 function getConfig() {
@@ -790,14 +789,20 @@ async function UpdateConfigReferences(_domainname) {
     for (var index = 0; index < 2; ++index) {
         var filenameTarget = REFERENCES[index]["name"];
         var filenameSource = filenameTarget.replace("/config/", "/img_tmp/");
-        await FileDeleteOnServer(filenameTarget, _domainname);
-        await FileCopyOnServer(filenameSource, filenameTarget, _domainname);
+        if (!await FileDeleteOnServer(filenameTarget, _domainname) ||
+            !await FileCopyOnServer(filenameSource, filenameTarget, _domainname)) {
+            return false;
+        }
 
         filenameTarget = filenameTarget.replace(".jpg", "_org.jpg");
         filenameSource = filenameSource.replace(".jpg", "_org.jpg");
-        await FileDeleteOnServer(filenameTarget, _domainname);
-        await FileCopyOnServer(filenameSource, filenameTarget, _domainname);
+        if (!await FileDeleteOnServer(filenameTarget, _domainname) ||
+            !await FileCopyOnServer(filenameSource, filenameTarget, _domainname)) {
+            return false;
+        }
     }
+
+    return true;
 }
 
 async function UpdateConfigReference(_anzneueref, _domainname) {
@@ -805,13 +810,19 @@ async function UpdateConfigReference(_anzneueref, _domainname) {
     var filenameTarget = REFERENCES[index]["name"];
     var filenameSource = filenameTarget.replace("/config/", "/img_tmp/");
 
-    await FileDeleteOnServer(filenameTarget, _domainname);
-    await FileCopyOnServer(filenameSource, filenameTarget, _domainname);
+    if (!await FileDeleteOnServer(filenameTarget, _domainname) ||
+        !await FileCopyOnServer(filenameSource, filenameTarget, _domainname)) {
+        return false;
+    }
 
     filenameTarget = filenameTarget.replace(".jpg", "_org.jpg");
     filenameSource = filenameSource.replace(".jpg", "_org.jpg");
-    await FileDeleteOnServer(filenameTarget, _domainname);
-    await FileCopyOnServer(filenameSource, filenameTarget, _domainname);
+    if (!await FileDeleteOnServer(filenameTarget, _domainname) ||
+        !await FileCopyOnServer(filenameSource, filenameTarget, _domainname)) {
+        return false;
+    }
+
+    return true;
 }
 
 function getNUMBERInfo(){

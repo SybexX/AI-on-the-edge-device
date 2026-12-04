@@ -45,31 +45,31 @@ p {font-size: 1em;}
 
     <script type="text/javascript">
     
-    function reboot() {
-        if (confirm("Do you want to complete the setup mode and switch to regular web interface?")) {
-            domainname = getDomainname(); 
-            if (!loadConfig(domainname)) {
-                firework.launch('Setup mode could not be deactivated! Please try again!', 'danger', 30000);
-                return;
-            }
-
-            // ParseConfig();	
-            // param = getConfigParameters();
-            ParseConfig();
-    param = getConfigParameters();
-
-            param["System"]["SetupMode"]["enabled"] = true;
-            param["System"]["SetupMode"]["value1"] = "false";
-
-            WriteConfigININew();
-            SaveConfigToServer(domainname);  
-
-            var stringota = getDomainname() + "/reboot";
-            parent.location = stringota;
-            parent.location.href = stringota;
-            parent.location.assign(stringota);
-            parent.location.replace(stringota);
+    async function reboot() {
+        if (!confirm("Do you want to complete the setup mode and switch to regular web interface?")) {
+            return;
         }
+
+        domainname = getDomainname();
+        if (!await loadConfig(domainname)) {
+            firework.launch('Setup mode could not be deactivated! Please try again!', 'danger', 30000);
+            return;
+        }
+
+        ParseConfig();
+        param = getConfigParameters();
+
+        param["System"]["SetupMode"]["enabled"] = true;
+        param["System"]["SetupMode"]["value1"] = "false";
+
+        WriteConfigININew();
+        if (!await SaveConfigToServer(domainname)) {
+            firework.launch('Setup mode could not be saved! The device was not restarted. Please try again!', 'danger', 30000);
+            return;
+        }
+
+        var stringota = getDomainname() + "/reboot";
+        parent.location.assign(stringota);
     }
 
     </script>

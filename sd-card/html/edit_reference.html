@@ -32,6 +32,7 @@
         }
 
         .expert {
+            display: none;
             background-color: #ffefef;
             font-size: 16px;
         }
@@ -52,7 +53,7 @@
 
         .tooltip {
             position: relative;
-            display: inline-block;
+            display: none;
         }
 
         .tooltip .tooltiptext {
@@ -155,7 +156,7 @@
     <input class="button" type="button" id="startreference" value="Create New Reference / Change Camera Settings" onclick="doTakeReference()">
     <hr>
 
-    <input style="margin-top:12px; margin-bottom:12px; color:black" type="checkbox" id="ExpertModus_enabled" value="1"  onclick='UpdateExpertModus()' unchecked>
+    <input style="margin-top:12px; margin-bottom:12px; color:black" type="checkbox" id="ExpertModus_enabled" disabled value="1"  onclick='UpdateExpertModus()' unchecked>
     <label for="ExpertModus_enabled">Show Expert Parameters</label> 
 
     <table style="width: 100%">
@@ -173,7 +174,7 @@
 				<class id="TakeImage_CamZoom_text" style="color:black;">Zoom</class>
 			</td>
 			<td>
-				<select id="TakeImage_CamZoom_value1" onchange="cameraParameterChanged()">
+				<select id="TakeImage_CamZoom_value1" onchange="cameraParameterChanged()" disabled>
 					<option value="true">enabled (true)</option>
 					<option value="false" selected>disabled (false)</option>
 				</select>			
@@ -185,7 +186,7 @@
 			</td>
             <td>
                 <input required type="number" id="TakeImage_CamZoomOffsetX_value1" value="0" min="-960" max="960" step="8" onchange="cameraParameterChanged()"
-                    oninput="(!validity.rangeOverflow||(value=960)) && (!validity.rangeUnderflow||(value=-960)) && (!validity.stepMismatch||(value=parseInt(this.value)));">
+                    oninput="(!validity.rangeOverflow||(value=960)) && (!validity.rangeUnderflow||(value=-960)) && (!validity.stepMismatch||(value=parseInt(this.value)));" disabled>
             </td>
 			<td>$TOOLTIP_TakeImage_CamZoomOffsetX</td>				
         </tr>
@@ -196,7 +197,7 @@
 			</td>
             <td>
                 <input required type="number" id="TakeImage_CamZoomSize_value1" value="0" min="0" max="59" step="1" onchange="cameraParameterChanged()"
-                    oninput="(!validity.rangeOverflow||(value=59)) && (!validity.rangeUnderflow||(value=0)) && (!validity.stepMismatch||(value=parseInt(this.value)));">
+                    oninput="(!validity.rangeOverflow||(value=59)) && (!validity.rangeUnderflow||(value=0)) && (!validity.stepMismatch||(value=parseInt(this.value)));" disabled>
             </td>
 			<td>$TOOLTIP_TakeImage_CamZoomSize</td>			
 		
@@ -205,7 +206,7 @@
 			</td>
             <td>
                 <input required type="number" id="TakeImage_CamZoomOffsetY_value1" value="0" min="-720" max="720" step="8" onchange="cameraParameterChanged()"
-                    oninput="(!validity.rangeOverflow||(value=720)) && (!validity.rangeUnderflow||(value=-720)) && (!validity.stepMismatch||(value=parseInt(this.value)));">
+                    oninput="(!validity.rangeOverflow||(value=720)) && (!validity.rangeUnderflow||(value=-720)) && (!validity.stepMismatch||(value=parseInt(this.value)));" disabled>
             </td>
 			<td>$TOOLTIP_TakeImage_CamZoomOffsetY</td>		
         </tr>
@@ -215,7 +216,7 @@
 				<class id="TakeImage_CamSpecialEffect_text" style="color:black;">SpecialEffect: </class>
 			</td>
 			<td>
-				<select id="TakeImage_CamSpecialEffect_value1" onchange="cameraParameterChanged()">
+				<select id="TakeImage_CamSpecialEffect_value1" onchange="cameraParameterChanged()" disabled>
 					<option value="no_effect" selected>no effect</option>
 					<option value="negative" >negative</option>
 					<option value="grayscale" >grayscale</option>					
@@ -231,7 +232,7 @@
 				<class id="TakeImage_CamAec2_text" style="color:black;">Auto-exposure Control 2</class>
 			</td>
 			<td>
-				<select id="TakeImage_CamAec2_value1" onchange="cameraParameterChanged()">
+				<select id="TakeImage_CamAec2_value1" onchange="cameraParameterChanged()" disabled>
 					<option value="true">enabled (true)</option>
 					<option value="false" selected>disabled (false)</option>
 				</select>
@@ -244,7 +245,7 @@
 			    <class id="TakeImage_CamHmirror_text" style="color:black;">Mirror Image</class>
 			</td>
 			<td>
-				<select id="TakeImage_CamHmirror_value1" onchange="cameraParameterChanged()">
+				<select id="TakeImage_CamHmirror_value1" onchange="cameraParameterChanged()" disabled>
 					<option value="true">enabled (true)</option>
 					<option value="false" selected>disabled (false)</option>
 				</select>
@@ -256,7 +257,7 @@
             </td>
             <td>
                 <input required style="clear: both" type="number" id="TakeImage_LEDIntensity_value1" size="13" value="0"  min="0" max="100" onchange="cameraParameterChanged()" 
-                    oninput="(!validity.rangeOverflow||(value=100)) && (!validity.rangeUnderflow||(value=0)) && (!validity.stepMismatch||(value=parseInt(this.value)));">
+                    oninput="(!validity.rangeOverflow||(value=100)) && (!validity.rangeUnderflow||(value=0)) && (!validity.stepMismatch||(value=parseInt(this.value)));" disabled>
             </td>
 			<td>$TOOLTIP_TakeImage_LEDIntensity</td>
         </tr>
@@ -266,7 +267,7 @@
 			    <class id="TakeImage_CamVflip_text" style="color:black;">Flip Image</class>
 			</td>
 			<td>
-				<select id="TakeImage_CamVflip_value1" onchange="cameraParameterChanged()">
+				<select id="TakeImage_CamVflip_value1" onchange="cameraParameterChanged()" disabled>
 					<option value="true">enabled (true)</option>
 					<option value="false" selected>disabled (false)</option>
 				</select>
@@ -278,7 +279,7 @@
             </td>
             <td>
                 <input style="clear: both; width: 80%;vertical-align:middle" type="range" id="TakeImage_CamBrightness_value1" size="13" value=0  min="-2" max="2" onchange="cameraParameterChanged()" 
-					oninput="this.nextElementSibling.value = this.value">
+					oninput="this.nextElementSibling.value = this.value" disabled>
                 <output id="TakeImage_CamBrightness_value1_output" style="vertical-align:middle; min-width:15px; padding-right:5px; text-align:right; float:left">0</output>
             </td>
 			<td>$TOOLTIP_TakeImage_CamBrightness</td>
@@ -290,7 +291,7 @@
 			</td>
             <td>
                 <input required type="number" id="PreRotateAngle_value1" value="0" min="-180" max="180" onchange="cameraParameterChangedDR()"
-                    oninput="(!validity.rangeOverflow||(value=180)) && (!validity.rangeUnderflow||(value=-180)) && (!validity.stepMismatch||(value=parseInt(this.value)));">degree
+                    oninput="(!validity.rangeOverflow||(value=180)) && (!validity.rangeUnderflow||(value=-180)) && (!validity.stepMismatch||(value=parseInt(this.value)));" disabled>degree
             </td>
 			<td>$TOOLTIP_Alignment_InitialRotate</td>
 			
@@ -299,7 +300,7 @@
             </td>
             <td>
                 <input style="clear: both; width: 80%;vertical-align:middle" type="range" id="TakeImage_CamContrast_value1" size="13" value=0  min="-2" max="2" onchange="cameraParameterChanged()" 
-					oninput="this.nextElementSibling.value = this.value">
+					oninput="this.nextElementSibling.value = this.value" disabled>
                 <output id="TakeImage_CamContrast_value1_output" style="vertical-align:middle; min-width:15px; padding-right:5px; text-align:right; float:left">0</output>
             </td>
 			<td>$TOOLTIP_TakeImage_CamContrast</td>
@@ -311,7 +312,7 @@
 			</td>
             <td>
                 <input required type="number" id="FineRotate_value1" value=0.0 min="-1" max="1" step="0.1" onchange="cameraParameterChangedDR()"
-                    oninput="(!validity.rangeOverflow||(value=1)) && (!validity.rangeUnderflow||(value=-1)) && (!validity.stepMismatch||(value=parseInt(this.value)));">degree
+                    oninput="(!validity.rangeOverflow||(value=1)) && (!validity.rangeUnderflow||(value=-1)) && (!validity.stepMismatch||(value=parseInt(this.value)));" disabled>degree
             </td>
 			<td></td>
 			
@@ -320,7 +321,7 @@
             </td>
             <td>
                 <input  style="clear: both; width: 80%;vertical-align:middle" type="range" id="TakeImage_CamSaturation_value1" size="13" value=0 min="-2" max="2" onchange="cameraParameterChanged()" 
-					oninput="this.nextElementSibling.value = this.value">
+					oninput="this.nextElementSibling.value = this.value" disabled>
                 <output id="TakeImage_CamSaturation_value1_output" style="vertical-align:middle; min-width:15px; padding-right:5px; text-align:right; float:left">0</output>
             </td>
 			<td>$TOOLTIP_TakeImage_CamSaturation</td>
@@ -331,7 +332,7 @@
 				<class id="TakeImage_CamAec_text" style="color:black;">Auto-exposure Control</class>
 			</td>
 			<td>
-				<select id="TakeImage_CamAec_value1" onchange="cameraParameterChanged()">
+				<select id="TakeImage_CamAec_value1" onchange="cameraParameterChanged()" disabled>
 					<option value="true">enabled (true)</option>
 					<option value="false" selected>disabled (false)</option>
 				</select>
@@ -343,7 +344,7 @@
             </td>
             <td>
                 <input  style="clear: both; width: 80%;vertical-align:middle" type="range" id="TakeImage_CamAeLevel_value1" size="13" value=0 min="-2" max="2" onchange="cameraParameterChanged()" 
-					oninput="this.nextElementSibling.value = this.value">
+					oninput="this.nextElementSibling.value = this.value" disabled>
                 <output id="TakeImage_CamAeLevel_value1_output" style="vertical-align:middle; min-width:15px; padding-right:5px; text-align:right; float:left">0</output>
             </td>
 			<td>$TOOLTIP_TakeImage_CamAeLevel</td>
@@ -354,7 +355,7 @@
 				<class id="TakeImage_CamAutoSharpness_text" style="color:black;">AutoSharpness</class>
 			</td>
 			<td>
-				<select id="TakeImage_CamAutoSharpness_value1" onchange="cameraParameterChanged()">
+				<select id="TakeImage_CamAutoSharpness_value1" onchange="cameraParameterChanged()" disabled>
 					<option value="true">enabled (true)</option>
 					<option value="false" selected>disabled (false)</option>
 				</select>
@@ -366,7 +367,7 @@
             </td>
             <td>
                 <input style="clear: both; width: 80%;vertical-align:middle" type="range" id="TakeImage_CamSharpness_value1" size="13" value=0  min="-2" max="2" onchange="cameraParameterChanged()" 
-					oninput="this.nextElementSibling.value = this.value">
+					oninput="this.nextElementSibling.value = this.value" disabled>
                 <output id="TakeImage_CamSharpness_value1_output" style="vertical-align:middle; min-width:15px; padding-right:5px; text-align:right; float:left">0</output>
             </td>
 			<td>$TOOLTIP_TakeImage_CamSharpness</td>
@@ -376,11 +377,11 @@
     <table>
         <tr class="indent1">
             <td>
-				<input class="button" type="submit" id="updatereferenceimage" value="Update Reference Image" onclick="doTakeReference()">
+				<input class="button" type="submit" id="updatereferenceimage" disabled value="Update Reference Image" onclick="doTakeReference()">
 			</td>
 			
             <td>
-				<input class="button" type="button" id="savereferenceimage" value="Save new Reference Image and Camera Settings" onclick="SaveReference()">
+				<input class="button" type="button" id="savereferenceimage" disabled value="Save new Reference Image and Camera Settings" onclick="SaveReference()">
 			</td>
         </tr>	
     </table>
@@ -1044,37 +1045,33 @@
         }
 
         function UpdateExpertModus() {
-            var _style_pur = 'none';
-            var _hidden = true;
-			
+            var expertDisplay = 'none';
+
             if (document.getElementById("ExpertModus_enabled").checked) {
-                _style_pur = '';
-                _hidden = false;
+                expertDisplay = 'table-row';
                 firework.launch("Expert parameter view activated. Please use it carefully", 'warning', 5000);
             }
 
             const expert = document.querySelectorAll(".expert");
-			
+
             for (var i = 0; i < expert.length; i++) {
-                expert[i].style.display = _style_pur;
+                expert[i].style.display = expertDisplay;
             }
         }
 		
 		function UpdateTooltipModus() {
-			var _style_pur = 'none';
-			var _hidden = true;
+            var tooltipDisplay = 'none';
 
-			if (param["System"]["Tooltip"].value1 == 'true') {
-				_style_pur = '';
-				_hidden = false;
-			}
+            if (param["System"]["Tooltip"].value1 == 'true') {
+                tooltipDisplay = 'inline-block';
+            }
 
-			const tooltip = document.querySelectorAll(".tooltip");
-	
-			for (var i = 0; i < tooltip.length; i++) {
-				tooltip[i].style.display = _style_pur;
-			}
-		}		
+            const tooltip = document.querySelectorAll(".tooltip");
+
+            for (var i = 0; i < tooltip.length; i++) {
+                tooltip[i].style.display = tooltipDisplay;
+            }
+        }		
 
         function getCoords(elem) { 
             // crossbrowser version

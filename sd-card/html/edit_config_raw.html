@@ -71,16 +71,13 @@
     }
 
 	async function saveTextAsFile() {
-        await FileDeleteOnServer("/config/config.ini", domainname);
         var textToSave = document.getElementById("inputTextToSave").value;
-        if (!await FileSendContent(textToSave, "/config/config.ini", domainname)) {
-            firework.launch('Configuration could not be saved!', 'danger', 10000);
+        if (!await SaveFileToServerWithBackup(textToSave, "/config/config.ini", domainname)) {
             return;
         }
 
-		firework.launch('Configuration saved. It will get applied after the next reboot!<br><br>\n<a id="reboot_button" onclick="doReboot()">reboot now</a>', 'success', 5000);
+		firework.launch('Configuration saved. It will get applied after the next reboot!<br><br>\\n<a id="reboot_button" onclick="doReboot()">reboot now</a>', 'success', 5000);
 	}
-
 	function doReboot() {
 		var stringota = "/reboot";
 		window.location = stringota;
