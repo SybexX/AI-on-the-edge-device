@@ -52,7 +52,7 @@
 
         .tooltip {
             position: relative;
-            display: inline-block;
+            display: none;
         }
 
         .tooltip .tooltiptext {
@@ -1061,20 +1061,18 @@
         }
 		
 		function UpdateTooltipModus() {
-			var _style_pur = 'none';
-			var _hidden = true;
+            var tooltipDisplay = 'none';
 
-			if (param["System"]["Tooltip"].value1 == 'true') {
-				_style_pur = '';
-				_hidden = false;
-			}
+            if (param["System"]["Tooltip"].value1 == 'true') {
+                tooltipDisplay = 'inline-block';
+            }
 
-			const tooltip = document.querySelectorAll(".tooltip");
-	
-			for (var i = 0; i < tooltip.length; i++) {
-				tooltip[i].style.display = _style_pur;
-			}
-		}		
+            const tooltip = document.querySelectorAll(".tooltip");
+
+            for (var i = 0; i < tooltip.length; i++) {
+                tooltip[i].style.display = tooltipDisplay;
+            }
+        }		
 
         function getCoords(elem) { 
             // crossbrowser version
