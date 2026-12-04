@@ -7,7 +7,16 @@ async function SaveFileToServerWithBackup(_content, _filename, _domainname = "")
     }
 
     if (!await FileDeleteOnServer(_filename, _domainname)) {
-        firework.launch("Could not replace " + _filename + ". The previous file was kept.", "danger", 30000);
+        if (await FileCopyOnServer(backupFilename, _filename, _domainname)) {
+            await FileDeleteOnServer(backupFilename, _domainname);
+            firework.launch("Could not confirm replacement of " + _filename + ". The previous file was restored.", "danger", 30000);
+        } else {
+            firework.launch(
+                "Could not confirm replacement or restore " + _filename + ". Backup remains at " + backupFilename + ".",
+                "danger",
+                60000
+            );
+        }
         return false;
     }
 
